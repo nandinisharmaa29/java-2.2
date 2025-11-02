@@ -1,0 +1,137 @@
+import java.util.*;
+import java.util.stream.*;
+import java.util.Map.Entry;
+
+// Employee Class
+class Employee {
+    String name;
+    int age;
+    double salary;
+
+    Employee(String name, int age, double salary) {
+        this.name = name;
+        this.age = age;
+        this.salary = salary;
+    }
+
+    public String toString() {
+        return name + " | Age: " + age + " | Salary: " + salary;
+    }
+}
+
+// Student Class
+class Student {
+    String name;
+    double marks;
+
+    Student(String name, double marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    public String toString() {
+        return name + " | Marks: " + marks;
+    }
+}
+
+// Product Class
+class Product {
+    String name;
+    double price;
+    String category;
+
+    Product(String name, double price, String category) {
+        this.name = name;
+        this.price = price;
+        this.category = category;
+    }
+
+    public String toString() {
+        return name + " | " + category + " | ₹" + price;
+    }
+}
+
+// Main Class
+public class LambdaStreamDemo {
+    public static void main(String[] args) {
+
+        // ------------------ Part A: Sorting Employee Objects ------------------
+        System.out.println("=== Part A: Sorting Employee Objects Using Lambda Expressions ===");
+
+        List<Employee> employees = new ArrayList<>();
+        employees.add(new Employee("Riya", 25, 50000));
+        employees.add(new Employee("Aman", 30, 70000));
+        employees.add(new Employee("Sneha", 22, 45000));
+        employees.add(new Employee("Karan", 28, 60000));
+
+        System.out.println("\nOriginal Employee List:");
+        employees.forEach(System.out::println);
+
+        // Sort by Name
+        employees.sort((e1, e2) -> e1.name.compareTo(e2.name));
+        System.out.println("\nSorted by Name:");
+        employees.forEach(System.out::println);
+
+        // Sort by Age
+        employees.sort((e1, e2) -> Integer.compare(e1.age, e2.age));
+        System.out.println("\nSorted by Age:");
+        employees.forEach(System.out::println);
+
+        // Sort by Salary Descending
+        employees.sort((e1, e2) -> Double.compare(e2.salary, e1.salary));
+        System.out.println("\nSorted by Salary (Descending):");
+        employees.forEach(System.out::println);
+
+        // ------------------ Part B: Filtering and Sorting Students ------------------
+        System.out.println("\n=== Part B: Filtering and Sorting Students Using Streams ===");
+
+        List<Student> students = Arrays.asList(
+            new Student("Riya", 82),
+            new Student("Aman", 74),
+            new Student("Kiran", 91),
+            new Student("Sneha", 68),
+            new Student("Arjun", 88)
+        );
+
+        System.out.println("\nStudents scoring above 75% sorted by marks:");
+        students.stream()
+                .filter(s -> s.marks > 75)
+                .sorted((s1, s2) -> Double.compare(s1.marks, s2.marks))
+                .map(s -> s.name)
+                .forEach(System.out::println);
+
+        // ------------------ Part C: Stream Operations on Products ------------------
+        System.out.println("\n=== Part C: Stream Operations on Product Dataset ===");
+
+        List<Product> products = Arrays.asList(
+            new Product("Laptop", 70000, "Electronics"),
+            new Product("Phone", 45000, "Electronics"),
+            new Product("Table", 8000, "Furniture"),
+            new Product("Chair", 4000, "Furniture"),
+            new Product("Shoes", 3000, "Fashion"),
+            new Product("Jacket", 5000, "Fashion")
+        );
+
+        // Group by Category
+        Map<String, List<Product>> grouped = products.stream()
+            .collect(Collectors.groupingBy(p -> p.category));
+        System.out.println("\nProducts Grouped by Category:");
+        grouped.forEach((cat, list) -> System.out.println(cat + ": " + list));
+
+        // Most Expensive Product in Each Category
+        System.out.println("\nMost Expensive Product in Each Category:");
+        Map<String, Optional<Product>> maxPrice = products.stream()
+            .collect(Collectors.groupingBy(
+                p -> p.category,
+                Collectors.maxBy(Comparator.comparingDouble(p -> p.price))
+            ));
+        maxPrice.forEach((cat, prod) ->
+            System.out.println(cat + ": " + prod.orElse(null))
+        );
+
+        // Average Price of All Products
+        double avgPrice = products.stream()
+            .collect(Collectors.averagingDouble(p -> p.price));
+        System.out.println("\nAverage Price of All Products: ₹" + avgPrice);
+    }
+}
